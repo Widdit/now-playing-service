@@ -8,6 +8,7 @@ import com.widdit.nowplaying.entity.SettingsLyric;
 import com.widdit.nowplaying.entity.SettingsLyricCommon;
 import com.widdit.nowplaying.event.LyricChangedEvent;
 import com.widdit.nowplaying.event.TrackChangedEvent;
+import com.widdit.nowplaying.service.lrclib.LRCLib;
 import com.widdit.nowplaying.service.netease.NeteaseMusicService;
 import com.widdit.nowplaying.service.qq.QQMusicService;
 import com.widdit.nowplaying.service.wesing.WeSingService;
@@ -136,6 +137,8 @@ public class LyricService {
 
             return newLyric;
 
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         } finally {
             fetchLock.unlock();
         }
@@ -147,7 +150,7 @@ public class LyricService {
      * @param windowTitle 当前窗口标题
      * @return 歌词对象
      */
-    private Lyric fetchLyric(String windowTitle) {
+    private Lyric fetchLyric(String windowTitle) throws Exception {
         // 获取通用歌词设置的关键字段
         String source = settingsCommon.getLyricSource();
         boolean autoSelectBestLyric = settingsCommon.getAutoSelectBestLyric();
@@ -484,6 +487,8 @@ public class LyricService {
             this.currentLyricWindowTitle = windowTitle;
 
             eventPublisher.publishEvent(new LyricChangedEvent(this, "歌词发生改变"));
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         } finally {
             fetchLock.unlock();
         }
@@ -519,6 +524,8 @@ public class LyricService {
             // 发布事件，通知变化
             eventPublisher.publishEvent(new LyricChangedEvent(this, "歌词发生改变"));
 
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         } finally {
             fetchLock.unlock();
         }
